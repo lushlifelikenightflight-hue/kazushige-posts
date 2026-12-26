@@ -1,0 +1,422 @@
+/* 昼は古い紙に細いペン、夜は黒い地に木炭。色はここだけで決める。 */
+:root{--ground:#d8d0bf;--paper:#f4eedf;--ink:#2a2521;--sub:#625849;--line:#b8ad98;--accent:#71302b;--deep:#54211d;--on:#f7f0e2;--mark:#e3cb86;--link:#3b5262;--cover:#3a4136;--shade:#1d150c;--fold:17%;--fold2:4%;--soft:#e7dfcd;--focus:#1f5a8a;color-scheme:light}
+:root[data-theme=yoru]{--ground:#0d0c0b;--paper:#191715;--ink:#e3dac8;--sub:#a59b8a;--line:#443e36;--accent:#b88f52;--deep:#cda668;--on:#17130e;--mark:#6b5424;--link:#b9c6cc;--cover:#2c2722;--shade:#000;--fold:34%;--fold2:9%;--soft:#25221e;--focus:#8fc0e6;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.8 Cambria,"BIZ UDPMincho","BIZ UDPMincho Medium","Yu Mincho","Hiragino Mincho ProN",serif;overflow-y:scroll}
+b,h1,h2,h3,legend,.main{font-weight:600}
+.wrap{max-width:1120px;margin:auto;padding:0 24px}
+.hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+p,h1,h2{margin:0}
+button,select,input{font:inherit;color:inherit}
+button,select,.check{min-height:44px;border:1px solid var(--line);border-radius:3px;background:var(--paper);padding:0 16px;cursor:pointer}
+button:hover:not(:disabled),select:hover,.check:hover{border-color:var(--sub)}
+button:disabled{opacity:.55;cursor:default}
+button:active:not(:disabled){transform:translateY(2px)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+a{color:var(--link)}
+::placeholder{color:var(--sub);opacity:1}
+
+[hidden]{display:none!important}
+header{background:var(--ground);padding:14px 0 12px;position:sticky;z-index:2;border-bottom:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+h1{display:flex;align-items:center;gap:14px;font-size:24px;letter-spacing:.08em}
+h1 img{width:60px;height:56px;object-fit:contain}
+h1 span{font-weight:400;font-size:16px;letter-spacing:0;color:var(--sub)}
+.actions{display:flex;gap:8px}
+.actions .tone{margin-right:8px}
+header #form .tone button{height:56px}
+header #form{display:flex;gap:10px;padding-top:10px}
+.field{flex:1;min-width:0}
+#search{height:56px;padding:0 32px;font-size:20px}
+#q{width:100%;height:56px;border:1px solid var(--sub);border-radius:3px;background:var(--paper);padding:0 18px;font-size:22px}
+#hint,#state{font-size:14px;color:var(--sub)}
+#state{margin-top:4px;font-variant-numeric:tabular-nums}
+#state.bad{font-weight:700}
+
+.body{display:grid;grid-template-columns:216px minmax(0,1fr);gap:40px;padding-top:24px;padding-bottom:64px}
+nav{font-variant-numeric:tabular-nums}
+#periods{position:sticky;top:calc(var(--pinned,80px) + 12px);align-self:start;max-height:calc(100vh - var(--pinned,80px) - 24px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#periods button{border:0;background:none;padding:0 8px;width:100%;text-align:left}
+#periods button:hover:not(:disabled){background:var(--soft)}
+nav .all,nav .year{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:8px}
+nav .all{grid-template-columns:1fr auto}
+nav .bar{height:6px;background:linear-gradient(var(--sub),var(--sub)) no-repeat left/var(--w) 100%}
+nav .n{font-size:14px;color:var(--sub)}
+nav [aria-pressed=true]{color:var(--accent);font-weight:700;box-shadow:inset 0 0 0 1px var(--accent);background:var(--paper)!important}
+nav [aria-pressed=true] .n{color:inherit}
+.months{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:4px 0 10px}
+#periods .months button{padding:4px 0;text-align:center;line-height:1.3;font-size:14px}
+.months .n{display:block;font-size:12px}
+
+.tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.result{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap}
+#total{font-size:18px}
+#total i{font-style:normal;margin-right:.3em}
+.noyear{display:none}
+#total span{margin-left:10px;font-size:14px;color:var(--sub)}
+#clear{border:0;background:none;padding:0;color:var(--link);text-decoration:underline;font-size:14px}
+.views{display:flex}
+.views button{border-radius:0;margin-left:-1px}
+.views button:first-child{border-radius:3px 0 0 3px;margin-left:0}
+.views button:last-child{border-radius:0 3px 3px 0}
+.views [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.pager{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:20px}
+.pager button{min-width:44px;padding:0 10px}
+.pager .side,.pager .jump{white-space:nowrap}
+.pager .side{padding:0 18px}
+.pager [aria-current]{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
+.pager .jump{display:flex;align-items:center;gap:8px;margin:0 6px;font-variant-numeric:tabular-nums}
+.pager .jump input{width:76px;height:44px;border:1px solid var(--line);border-radius:3px;padding:0 8px;text-align:right;background:var(--paper)}
+#list:focus{outline:none}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.check{display:flex;align-items:center;gap:8px}
+.check input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+#list{list-style:none;margin:0;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+#list:empty{display:none}
+#list[aria-busy]:not(.book){opacity:.35}
+#list>li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:24px;padding:20px 24px;border-top:1px solid var(--line)}
+#list>li:first-child{border-top:0}
+time{font-variant-numeric:tabular-nums;font-size:14px;line-height:1.5;color:var(--sub)}
+time b{display:block;color:var(--ink);font-size:16px}
+.text{white-space:pre-wrap;overflow-wrap:anywhere;max-width:42em}
+.long .text{max-height:15.75em;overflow:hidden}
+.more{border:0;background:none;padding:0;color:var(--link);text-decoration:underline}
+mark{background:var(--mark);color:inherit;border-radius:2px}
+.to{font-size:14px;color:var(--sub)}
+.quote{border:1px solid var(--line);border-radius:3px;padding:10px 14px;margin-top:10px;font-size:15px}
+.pics{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pics button,.pics .gone{position:relative;border:0;padding:0;display:block;width:148px;height:148px;border-radius:2px;overflow:hidden;background:var(--soft);color:var(--sub);font-size:13px}
+.pics img{width:100%;height:100%;object-fit:cover;display:block}
+.pics .video::after{content:"▶ 動画";position:absolute;left:6px;bottom:6px;background:#000b;color:#fff;border-radius:3px;padding:0 8px}
+.pics .gone{display:grid;place-items:center;text-align:center;padding:8px}
+.pics button.gone{cursor:pointer;min-height:0}
+.pics button:hover img{filter:brightness(.88)}
+#list.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:16px 10px;border:0;border-radius:0;background:none}
+#list.photos>li{display:block;padding:0;border:0}
+.quote .pics{margin:8px 0 4px}
+.quote .pics>*{width:112px;height:112px}
+.photos .pics{margin:0;gap:3px;aspect-ratio:1;display:grid;grid-auto-flow:row dense;grid-template-columns:repeat(2,1fr);grid-auto-rows:1fr}
+.photos .pics>*{width:auto;height:auto;min-height:0;aspect-ratio:auto}
+.photos .pics>:only-child{grid-column:1/-1}
+.photos .pics>:first-child:nth-last-child(3){grid-row:span 2}
+.photos time{margin-top:4px}
+/* いいねなどは、数の桁や有無が違っても同じ位置に置く。 */
+.foot{display:grid;grid-template-columns:repeat(4,112px) auto;justify-content:start;margin-top:10px;font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
+.foot b{margin-left:6px;font-weight:400;color:var(--ink)}
+.foot .none{visibility:hidden}
+#end{padding:20px 0;color:var(--sub);text-align:center}
+#end p{margin-bottom:12px}
+#end .none{font-size:22px;margin:4px 0 16px}
+#end .art{display:block;width:260px;height:180px;margin:0 auto 12px;object-fit:contain}
+#end .link{border:0;background:none;color:var(--link);text-decoration:underline;font-size:14px;display:block;margin:10px auto 0}
+#end.box{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:48px 24px;color:var(--ink)}
+
+dialog{width:min(600px,calc(100vw - 32px));border:1px solid var(--line);border-radius:4px;padding:28px;color:inherit;background:var(--paper)}
+dialog::backdrop{background:#0008}
+#viewer{width:min(1200px,calc(100vw - 32px));max-width:none;height:calc(100vh - 32px);max-height:none;padding:0;border:0;background:#141210;color:#f2ebdd;overflow:hidden}
+#viewer[open]{display:flex;flex-direction:column}
+#viewer::backdrop{background:#000c}
+.stage{flex:1;min-height:0;display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center}
+.stage button{height:100%;border:0;border-radius:0;background:none;font-size:40px}
+.stage button:hover:not(:disabled){background:#fff2}
+.stage button:disabled{opacity:.2}
+#shot{height:100%;min-height:0;display:grid;place-items:center;grid-template-rows:minmax(0,1fr)}
+#shot img{max-width:100%;max-height:100%;object-fit:contain}
+.about{display:grid;grid-template-columns:1fr auto;gap:4px 24px;align-items:center;padding:14px 24px;background:#2a2723}
+.about .buttons{grid-column:2;grid-row:1/3;align-items:center;gap:16px}
+.about a{color:#ffd694}
+.about button{background:none;border-color:#fff8}
+#where{font-size:14px;color:#d6cfc3;font-variant-numeric:tabular-nums}
+#caption{white-space:pre-wrap;overflow-wrap:anywhere;max-height:5.4em;overflow-y:auto}
+h2{font-size:20px;margin-bottom:8px}
+dialog ul{padding-left:1.3em}
+.path{display:flex;gap:8px}
+.path input{flex:1;min-width:0;height:44px;background:var(--ground);border:1px solid var(--sub);border-radius:3px;padding:0 12px}
+#importState{min-height:28px;margin:10px 0}
+#importState.bad{color:var(--accent);font-weight:700}
+.buttons{display:flex;justify-content:flex-end;gap:8px}
+.main{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.main:hover:not(:disabled){background:var(--deep);border-color:var(--deep)}
+
+.tab{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:3px;background:var(--paper);color:var(--ink);text-decoration:none}
+.tab:hover{border-color:var(--sub)}
+.say header{position:static;padding-bottom:20px}
+.say main{max-width:760px;margin:0 auto;padding-top:24px;padding-bottom:64px}
+.say textarea{display:block;width:100%;font:inherit;color:inherit;border:1px solid var(--sub);border-radius:3px;padding:10px 16px;resize:vertical;background:var(--paper)}
+.say #topic{font-size:18px;min-height:92px}
+.say .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.say h2{margin:36px 0 10px}
+.say .main{min-width:148px}
+.kinds{display:flex}
+.kinds label{position:relative;cursor:pointer}
+.kinds input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.kinds span{display:flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--line);margin-left:-1px;background:var(--paper)}
+.kinds label:first-child span{border-radius:3px 0 0 3px;margin-left:0}
+.kinds label:last-child span{border-radius:0 3px 3px 0}
+.kinds :checked+span{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.kinds :focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
+.note{font-size:14px;color:var(--sub);margin-top:8px}
+#message{min-height:28px;margin-top:14px}
+#message.bad{color:var(--accent);font-weight:700}
+.draft,.guess{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:20px 24px;margin-bottom:12px}
+.draft .text,.guess .text{font-size:18px}
+.draft .buttons{justify-content:flex-start;flex-wrap:wrap;margin-top:14px}
+.draft .buttons [aria-pressed=true],.guess [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.same{font-size:14px;margin-top:10px;padding:8px 12px;background:var(--soft);border-radius:3px}
+.sources{list-style:none;padding:0;margin:0;font-size:15px}
+.sources li{padding:12px 0;border-top:1px solid var(--line)}
+.guess .buttons{justify-content:flex-start;margin-top:12px}
+.guess.right{border-color:#6d8a63}
+.guess.wrong{border-color:var(--accent)}
+.guess .answer{font-weight:700;margin-top:10px}
+#progress{position:sticky;top:0;z-index:2;background:var(--ground);padding:12px 0;font-weight:700}
+.question{border:0;padding:0;margin:0 0 28px;min-width:0}
+.question legend{padding:0;font-weight:700;margin-bottom:10px}
+.options{display:flex;flex-wrap:wrap;gap:8px}
+.options label{position:relative;cursor:pointer}
+.options input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.options span{display:flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:3px;background:var(--paper)}
+.options span:hover{border-color:var(--sub)}
+.options :checked+span{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.options :focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
+.say .question textarea{margin-top:8px;min-height:44px;font-size:15px;border-color:var(--line)}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.sides .side{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:16px 20px}
+.pick{margin:16px 0 8px;font-weight:700}
+.side p{white-space:pre-wrap;padding:12px 0;margin:0;border-top:1px solid var(--line)}
+
+/* 待つ間は、挿絵を左から少しずつ描いて、また消す。 */
+#loading{position:fixed;left:50%;top:55%;translate:-50% -50%;z-index:3;padding:22px 34px 16px;border-radius:3px;background:var(--paper);border:1px solid var(--line);box-shadow:0 18px 50px -18px var(--shade);text-align:center;pointer-events:none}
+#loading img,img#loading{display:block;width:170px;height:150px;margin:auto;object-fit:contain;mask:linear-gradient(100deg,#000 40%,#0002 60%) 100% 0/250% 100%;animation:sketch 1.8s ease-in-out infinite alternate}
+img#loading{position:static;translate:none;margin:20px auto 0;padding:0;border:0;box-shadow:none;background:none}
+@keyframes sketch{to{mask-position:0 0}}
+@media(prefers-reduced-motion:reduce){#loading img,img#loading{animation:none;mask:none}}
+
+/* 絵本 */
+.reading .wrap{max-width:1280px}
+.reading .body{display:flex;flex-direction:column;gap:0;padding-top:16px;padding-bottom:56px}
+.reading main{display:contents}
+.reading .tools{order:1;margin-bottom:10px}
+.reading #periods{order:2}
+.reading #shelf{order:3}
+.reading #end{order:4}
+.reading .pager{order:5}
+.reading #hint{display:none}
+.reading #end{max-width:1068px;width:100%;margin:auto}
+.reading #periods{position:relative;top:0;z-index:1;align-self:stretch;max-height:none;overflow:visible;display:flex;flex-wrap:wrap;gap:0 2px;padding:0 76px}
+.reading #periods button{width:auto;display:flex;justify-content:center;gap:6px;white-space:nowrap}
+.reading nav .bar,.reading nav .year .n{display:none}
+.reading #periods>button{flex:1 1 auto;min-height:36px;padding:0 4px;font-size:15px;border-radius:3px;color:var(--sub)}
+.reading #periods>button[aria-pressed=true]{color:var(--accent)}
+.reading .months{order:-1;flex:0 0 100%;display:flex;flex-wrap:wrap;gap:2px;margin:0 0 4px}
+.reading #periods .months button{flex:1;padding:0 8px;align-items:center}
+.reading .months .n{display:inline}
+.reading #list{grid-column:2}
+.reading #shelf{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:14px;align-items:center}
+.reading .pager{margin-top:22px}
+.turn{width:48px;height:88px;padding:0 0 4px;border:0;background:none;font-size:34px;color:var(--sub)}
+.turn:hover:not(:disabled){color:var(--ink)}
+#list.book{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:10px;overflow:visible;border:0;border-radius:4px;background:var(--cover);box-shadow:0 2px 0 var(--shade),0 26px 40px -24px var(--shade);perspective:5000px}
+#list.book>li{padding:0;border:0}
+/* 1ページの決まった割り付け。日付とページ番号、本文、写真（あるときだけ34％）、下の段（いいねなどと挿絵）。左右でも、めくる途中でも変えない。 */
+#list.book .page{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:48px minmax(0,1fr) auto 72px;gap:0;min-width:0;height:100%;min-height:0;padding:0 38px;overflow:hidden;color:var(--ink);background:url(art/grain.webp),radial-gradient(120% 90% at 50% 40%,transparent 60%,color-mix(in srgb,var(--shade) 14%,transparent)),var(--paper)}
+/* とじ目に向かって暗くなる影で、2枚が1冊につながって見えるようにする。 */
+.book .page::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to left,color-mix(in srgb,var(--shade) var(--fold),transparent),color-mix(in srgb,var(--shade) var(--fold2),transparent) 5%,transparent 11%)}
+.book .page.recto::after{background:linear-gradient(to right,color-mix(in srgb,var(--shade) var(--fold),transparent),color-mix(in srgb,var(--shade) var(--fold2),transparent) 5%,transparent 11%)}
+.book .verso{border-radius:2px 0 0 2px}
+.book .recto{border-radius:0 2px 2px 0}
+.book .plate{min-height:0;height:0}
+#list.book .page:has(.plate .pics){grid-template-rows:48px minmax(0,1fr) 34% 72px}
+.book .page:has(.plate .pics) .plate{height:auto;padding:4px 0 12px}
+/* 挿絵は添えもの。小さく、ページの外側の下の隅に置く。 */
+.book .base{position:relative;grid-area:4/1;pointer-events:none}
+.book .art{position:absolute;left:-14px;bottom:8px;width:72px;height:54px;object-fit:contain;object-position:left bottom}
+.book .recto .art{left:auto;right:-14px;object-position:right bottom}
+/* 夜の絵は余白が広く暗いので、少し大きく置く。 */
+@media(min-width:801px){:root[data-theme=yoru] .book .art{bottom:4px;width:80px;height:64px}}
+/* 横に細いベースは、線の端といいねの行の中央にそろえる。 */
+#list.book .page .art[data-art=bass]{left:0;bottom:0;width:60px;height:100%;object-position:center}
+#list.book .page.recto .art[data-art=bass]{left:auto;right:0}
+.book .quote .pics{justify-content:flex-start;height:72px;margin-top:8px}
+.book .quote .pics>*,.book .quote .pics>:not(:only-child){flex:0 0 96px;min-width:0;border-width:3px}
+.book .quote .pics img{width:100%}
+/* 引用先の写真は、引用の枠を写真の下まで広げて、引用した文とひとつに囲む。 */
+.book .quoting .sheet{display:flex;flex-direction:column;padding-bottom:0}
+.book .quoting .post{flex:1 0 auto;display:flex;flex-direction:column}
+.book .quoting .quote{flex:1 0 auto;border-bottom:0;border-radius:3px 3px 0 0}
+#list.book .page.quoting .plate{margin-bottom:12px;padding:6px 14px 14px;border:1px solid var(--line);border-top:0;border-radius:0 0 3px 3px}
+.book .quoting.long>.sheet{mask-image:linear-gradient(#000 calc(100% - 24px),#0000),linear-gradient(to right,#000 1px,#0000 1px calc(100% - 1px),#000 0)}
+.book .pics{flex-wrap:nowrap;gap:8px}
+.book .plate .pics{height:100%;justify-content:center;margin:0}
+.book .pics>*{flex:0 1 auto;width:auto;min-width:0;height:100%;border:5px solid #f3eee2;border-radius:0;background:#f3eee2;box-shadow:0 1px 5px color-mix(in srgb,var(--shade) 45%,transparent)}
+.book .pics>:not(:only-child){flex:1 1 0}
+.book .pics>:only-child{min-width:60px}
+.book .pics>.gone{flex:1 1 0;max-width:260px;border-color:var(--line);background:var(--soft);box-shadow:none}
+.book .pics img{width:auto;max-width:100%;margin:auto}
+.book .pics>:not(:only-child) img{width:100%}
+:root[data-theme=yoru] .book .pics>:not(.gone){border-color:#cfc8b9;background:#cfc8b9}
+.book time{display:flex;align-items:center;padding-top:10px;gap:8px;font-size:14px;white-space:nowrap}
+.book time b{display:inline;font-size:15px;font-weight:400}
+/* 投稿した時刻のしるし。昼は丸、朝と夕は半分、夜は三日月。 */
+.book time:not(:empty)::before{content:"";width:11px;height:11px;border-radius:50%;border:1px solid var(--sub)}
+.book .morning time::before{background:linear-gradient(to right,var(--sub) 50%,transparent 50%)}
+.book .evening time::before{background:linear-gradient(to left,var(--sub) 50%,transparent 50%)}
+.book .night time:not(:empty)::before{border-color:transparent;box-shadow:inset 3.5px -1px 0 var(--sub)}
+.book .sheet{min-height:0;overflow-y:auto;scrollbar-width:none;padding:4px 0 6px}
+.book .sheet:focus-visible{outline-offset:-2px}
+.book .post>.text{max-width:none;font-size:var(--size,20px);line-height:1.8}
+.book .quote{font-size:15px}
+.book .long .text{max-height:none}
+.book .long::before{content:"つづき ↓";position:absolute;z-index:1;right:92px;top:16px;padding:0 10px;font-size:13px;line-height:22px;border:1px solid var(--line);pointer-events:none}
+.book .long>.sheet{mask-image:linear-gradient(#000 calc(100% - 24px),#0000)}
+.book .foot{grid-area:4/1;grid-template-columns:repeat(5,minmax(0,1fr));justify-content:stretch;align-items:center;margin:0;padding:0 70px;border-top:1px solid var(--line);font-size:13px;line-height:1.35}
+.book .foot b{display:block;margin:0;font-size:16px}
+.book .foot .none{visibility:visible}
+.book .foot .none b{color:var(--sub)}
+.book .foot a{justify-self:end;font-size:13px;white-space:nowrap}
+.book .number{position:absolute;top:16px;right:38px;font-size:13px;line-height:22px;color:var(--sub)}
+.book .last .foot{border-color:transparent}
+.book .last .sheet{text-align:center;font-size:22px;letter-spacing:.2em}
+#list.book>.leaf,#list.book>.stay{position:absolute;display:block;top:10px;bottom:10px;width:calc(50% - 10px);padding:0;margin:0}
+.book>.left{left:10px}
+.book>.right{left:50%}
+.book>.stay{z-index:1}
+.book>.leaf{z-index:2;transform-style:preserve-3d;transform-origin:left center}
+.book>.leaf.left{transform-origin:right center}
+#list.book .leaf .page{position:absolute;inset:0;backface-visibility:hidden}
+.book .leaf .page:last-child{transform:rotateY(180deg)}
+
+/* パソコンでは、見出しからページ番号までを窓の高さに収め、縦に送らずに読む。残った高さを本に使う。 */
+@media(min-width:801px){
+  .reading{display:flex;flex-direction:column;height:100vh;min-height:520px;overflow-y:auto}
+  .reading header{position:static;padding:10px 0}
+  .reading .top{display:contents}
+  .reading .actions{grid-area:1/3;white-space:nowrap}
+  .reading h1{white-space:nowrap}
+  .reading h1 img{width:48px;height:44px}
+  .reading #state{grid-area:1/2;margin:0;max-height:40px;line-height:20px;overflow:hidden}
+  .reading header .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 24px;align-items:center;width:100%}
+  .reading header #form{grid-area:2/1/3/4;padding:0}
+  .reading #q,.reading #search,.reading header #form .tone button{height:48px}
+  .reading .body{flex:1;min-height:0;width:100%;padding-top:10px;padding-bottom:10px}
+  .reading .tools{margin-bottom:6px}
+  .reading #shelf{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);max-height:900px}
+  .reading .body:has(#end:not([hidden])) #shelf{display:none}
+  .reading .pager{margin-top:12px}
+  #list.book{height:100%;min-height:0;grid-template-rows:minmax(0,1fr)}
+}
+/* 年や条件を選んでも、本の位置と大きさが変わらないように、上の段の高さを決めておく。 */
+@media(min-width:801px){
+  .reading .tools{flex-wrap:nowrap}
+  .reading .result{flex:1;min-width:0;flex-wrap:nowrap;white-space:nowrap}
+  .reading #total{display:flex;align-items:baseline;min-width:0}
+  .reading #total i{overflow:hidden;text-overflow:ellipsis}
+  .reading #total b,.reading #total span,.reading #clear,.reading .filters{flex:none}
+  .reading .months,.reading .noyear{order:-1;flex:0 0 100%;height:28px;margin:0 0 2px;flex-wrap:nowrap}
+  .reading #periods .months button{min-height:0;height:28px;padding:0 4px}
+  .reading .noyear{display:block;line-height:28px;text-align:center;font-size:13px;color:var(--sub)}
+  .reading #periods>button{flex:1 1 0;min-height:32px}
+  .reading #periods{margin-bottom:8px}
+  .reading #periods>.all{flex:0 0 164px}
+  .reading .body:not(:has(#end:not([hidden]))) .pager[hidden]{display:flex;visibility:hidden}
+}
+@media(min-width:801px) and (max-width:1100px){
+  .reading .tools{flex-direction:column;align-items:stretch;gap:4px}
+  .reading .result{flex:none;height:28px}
+  .reading #periods{padding:0;flex-wrap:wrap;gap:0}
+  .reading #periods>button{font-size:13px;padding:0 1px}
+  .reading #periods>.all{flex-basis:132px}
+}
+/* 低い画面では、題名・検索・ボタンを1段にまとめて、本を高くする。 */
+@media(max-height:820px) and (min-width:1101px){
+  .reading header .wrap{gap:0 16px}
+  .reading #handle{display:none}
+  .reading h1{font-size:20px;gap:8px;letter-spacing:.04em}
+  .reading h1 img{width:40px}
+  .reading header #form{grid-area:1/2}
+  .reading .actions button,.reading .actions .tab{padding:0 10px;font-size:14px}
+  .reading #search{padding:0 20px;font-size:18px}
+  .reading #state{grid-area:2/1/3/4;height:20px}
+  .reading .pager{margin-top:8px}
+}
+@media(max-height:820px) and (min-width:801px){
+  #list.book .page{grid-template-rows:42px minmax(0,1fr) auto 58px}
+  #list.book .page:has(.plate .pics){grid-template-rows:42px minmax(0,1fr) 29% 58px}
+  .book .page:has(.plate .pics) .plate{padding-bottom:8px}
+  #list.book .page.quoting .plate{margin-bottom:6px;padding:2px 14px 7px}
+  .reading #end.box{padding:20px 24px}
+  .reading #end .art{height:130px}
+  .book .long::before,.book .number{top:14px}
+  .book .art{bottom:5px;height:46px}
+  :root[data-theme=yoru] .book .art{bottom:3px;height:53px}
+}
+@media(min-width:801px){
+  .book .tight .text,.book .tight .quote{line-height:1.55}
+  .book .tight .quote{font-size:14px}
+  #list.book .page.tight:has(.plate .pics){grid-template-rows:48px minmax(0,1fr) 24% 72px}
+}
+@media(max-height:820px) and (min-width:801px){#list.book .page.tight:has(.plate .pics){grid-template-rows:42px minmax(0,1fr) 24% 58px}}
+/* 幅が狭いときは、挿絵のある側だけを空ける。 */
+@media(max-width:1180px){
+  .reading #handle{display:none}
+  .book .foot{padding:0 0 0 66px;font-size:12px}
+  .book .recto .foot{padding:0 66px 0 0}
+}
+@media(max-width:800px){
+  .wrap{padding:0 16px}
+  .body{display:block;padding-top:12px}
+  #periods{position:static;max-height:none;display:flex;overflow-x:auto;gap:4px;margin:0 -16px 12px;padding:4px 16px}
+  #periods button,nav .all,nav .year{flex:none;width:auto;display:flex;gap:6px;white-space:nowrap}
+  nav .bar{display:none}
+  .months{display:contents}
+  .filters{width:100%;gap:6px}
+  .filters select{flex:1 1 40%;min-width:0;padding:0 8px;font-size:14px;order:1}
+  .check{padding:0 8px;gap:6px;font-size:14px}
+  #periods .months button{align-items:center;font-size:16px;padding:0 8px}
+  .months .n{font-size:14px}
+  #list>li{display:block;padding:16px}
+  time{display:flex;gap:8px;align-items:baseline;margin-bottom:6px}
+  .pics>*{width:calc(50% - 4px)!important;height:auto!important;aspect-ratio:1}
+  #list.photos{grid-template-columns:repeat(2,1fr)}
+  .photos .pics>*{width:auto!important;aspect-ratio:auto}
+  .views{flex:none}
+  .views button{padding:0 10px;font-size:14px}
+  .pager{justify-content:space-between}
+  .pager .number,.pager span{display:none}
+  .stage{grid-template-columns:36px minmax(0,1fr) 36px}
+  .stage button{padding:0;font-size:28px}
+  .about{grid-template-columns:1fr;padding:12px 16px}
+  .about .buttons{grid-column:1;grid-row:auto}
+  .sides{grid-template-columns:1fr}
+  .actions{width:100%}
+  h1 img{width:44px;height:42px}
+  .actions{flex-wrap:wrap}
+  .actions .tone{width:100%;margin:0}
+  header #form .tone button{height:52px;padding:0 11px}
+  .foot{grid-template-columns:repeat(4,1fr) auto;font-size:12px;line-height:1.4}
+  .foot b{display:block;margin:0;font-size:15px}
+  header #form{gap:6px}
+  #search{height:52px;padding:0 14px;font-size:18px}
+  .actions button,.actions .tab{flex:1;font-size:14px;padding:0 6px}
+  #q{font-size:18px;height:52px}
+  .reading #periods{flex-wrap:nowrap;overflow-x:auto;margin:0;padding:0 12px}
+  .reading #periods>button{flex:none;padding:0 12px}
+  .pager .side{padding:0 12px}
+  .pager .jump{margin:0}
+  .pager .jump input{width:68px}
+  .reading .months{display:contents}
+  .reading #periods .months button{flex:none;min-height:36px;padding:0 10px;font-size:15px;order:0}
+  .reading #shelf{display:block}
+  .turn{display:none}
+  #list.book{grid-template-columns:1fr;height:auto;padding:6px}
+  #list.book .page{height:auto;grid-template-rows:48px minmax(96px,auto) auto 72px;padding:0 20px;border-radius:0}
+  #list.book .page:has(.plate .pics){grid-template-rows:48px minmax(60px,auto) 210px 72px}
+  .book .art,.book .recto .art{width:60px;height:52px}
+  .book .art{left:-6px}
+  .book .recto .art{right:-6px}
+  .book .number{right:20px}
+  #list.book .page.recto{border-top:1px solid var(--line)}
+  .book .page::after{display:none}
+  .book .sheet{overflow:visible;padding-bottom:14px}
+  .book .pics>*{width:auto!important;height:100%!important;aspect-ratio:auto}
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>投稿検索 @ForgottenBook</title>
+<meta name="description" content="茶封筒のベース、むらた かずしげの投稿を、絵本のようにめくって読めます。">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://pbs.twimg.com/; base-uri 'none'; form-action 'none'">
+<meta name="posts" content="posts.json?v=94504d2623">
+<meta property="og:title" content="投稿検索 @ForgottenBook">
+<meta property="og:description" content="茶封筒のベース、むらた かずしげの投稿を、絵本のようにめくって読めます。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lushlifelikenightflight-hue.github.io/kazushige-posts/">
+<meta property="og:image" content="https://lushlifelikenightflight-hue.github.io/kazushige-posts/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg?v=01fc3a615c">
+<link rel="stylesheet" href="style.css?v=a207bf2d2d">
+<script src="theme.js?v=59868fb687"></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1><img data-art="face" alt="">投稿検索 <span id="handle"></span></h1>
+      <div class="actions">
+        
+      </div>
+    </div>
+    <p id="state" role="status"></p>
+    <p id="hint">空白で区切ると両方を含む投稿、<b>-言葉</b> で除外、<b>"言葉"</b> で空白ごと検索。ひらがなとカタカナは区別しません。</p>
+    <form id="form" role="search">
+      <label class="field">
+        <span class="hidden">探す言葉</span>
+        <input id="q" type="search" maxlength="300" autocomplete="off" placeholder="探す言葉を入力" aria-describedby="hint" autofocus>
+      </label>
+      <button id="search" class="main" type="submit">検索</button>
+      <div class="views tone" role="group" aria-label="画面の明るさ"><button type="button" data-tone="hiru">昼</button><button type="button" data-tone="yoru">夜</button></div>
+    </form>
+  </div>
+</header>
+<div class="wrap body">
+  <nav id="periods" aria-label="年と月で絞る"></nav>
+  <main>
+    <div class="tools">
+      <div class="result"><p id="total" role="status"></p><button id="clear" type="button" hidden>条件をすべて外す</button></div>
+      <div class="filters">
+        <div class="views" role="group" aria-label="見せ方"><button id="asList" type="button">一覧</button><button id="asPhoto" type="button">写真</button><button id="asBook" type="button">絵本</button></div>
+        <select id="kind" aria-label="投稿の種類">
+          <option value="all">投稿と返信</option><option value="post">投稿だけ</option><option value="reply">返信だけ</option>
+        </select>
+        <label class="check" id="mediaBox"><input id="media" type="checkbox"> 画像・動画つき</label>
+        <select id="sort" aria-label="並び順">
+          <option value="new">新しい順</option><option value="old">古い順</option><option value="likes">いいねが多い順</option><option value="views">表示が多い順</option>
+        </select>
+      </div>
+    </div>
+    <div id="shelf"><button id="prev" class="turn" type="button" aria-label="前のページへめくる" hidden>‹</button><ol id="list" tabindex="-1"></ol><button id="next" class="turn" type="button" aria-label="次のページへめくる" hidden>›</button></div>
+    <div id="end" hidden></div>
+    <nav id="pager" class="pager" aria-label="ページ"></nav>
+  </main>
+</div>
+<div id="loading" role="status"><img data-art="face" alt=""><p>さがしています…</p></div>
+
+<dialog id="viewer" aria-label="画像を拡大">
+  <div class="stage"><button id="before" type="button" aria-label="前の画像">‹</button><div id="shot"></div><button id="after" type="button" aria-label="次の画像">›</button></div>
+  <div class="about"><p id="where"></p><p id="caption"></p><div class="buttons"><a id="open" target="_blank" rel="noreferrer">Xで開く</a><button id="closeViewer" type="button">閉じる</button></div></div>
+</dialog>
+<script src="public.js?v=e3f391ac3a"></script>
+<script src="app.js?v=470a776169"></script>
+</body>
+</html>
