@@ -7,7 +7,7 @@
 <meta name="description" content="茶封筒のベース、むらた かずしげの投稿を、絵本のようにめくって読めます。2026年12月31日 23:59までの限定公開です。">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://pbs.twimg.com/; base-uri 'none'; form-action 'none'">
-<meta name="posts" content="posts.json?v=94504d2623">
+<meta name="posts" content="posts.json?v=2f25f956d5">
 <meta property="og:title" content="投稿検索 @ForgottenBook">
 <meta property="og:description" content="茶封筒のベース、むらた かずしげの投稿を、絵本のようにめくって読めます。2026年12月31日 23:59までの限定公開です。">
 <meta property="og:type" content="website">
@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://lushlifelikenightflight-hue.github.io/kazushige-posts/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg?v=01fc3a615c">
-<link rel="stylesheet" href="style.css?v=a207bf2d2d">
+<link rel="stylesheet" href="style.css?v=e24d1a8650">
 <script src="theme.js?v=59868fb687"></script>
 </head>
 <body>
@@ -36,6 +36,7 @@
       </label>
       <button id="search" class="main" type="submit">検索</button>
       <div class="views tone" role="group" aria-label="画面の明るさ"><button type="button" data-tone="hiru">昼</button><button type="button" data-tone="yoru">夜</button></div>
+      <div class="views tone" id="soundBox"><button id="sound" type="button" title="ページをめくる音">音</button></div>
     </form>
   </div>
 </header>
@@ -46,8 +47,8 @@
       <div class="result"><p id="total" role="status"></p><button id="clear" type="button" hidden>条件をすべて外す</button></div>
       <div class="filters">
         <div class="views" role="group" aria-label="見せ方"><button id="asList" type="button">一覧</button><button id="asPhoto" type="button">写真</button><button id="asBook" type="button">絵本</button></div>
-        <select id="kind" aria-label="投稿の種類">
-          <option value="all">投稿と返信</option><option value="post">投稿だけ</option><option value="reply">返信だけ</option>
+        <select id="kind" aria-label="投稿の種類" title="「投稿だけ」には、自分の投稿への返信（つづき）も入ります">
+          <option value="post">投稿だけ</option><option value="all">投稿と返信</option><option value="reply">返信だけ</option>
         </select>
         <label class="check" id="mediaBox"><input id="media" type="checkbox"> 画像・動画つき</label>
         <select id="sort" aria-label="並び順">
@@ -66,7 +67,7 @@
   <div class="stage"><button id="before" type="button" aria-label="前の画像">‹</button><div id="shot"></div><button id="after" type="button" aria-label="次の画像">›</button></div>
   <div class="about"><p id="where"></p><p id="caption"></p><div class="buttons"><a id="open" target="_blank" rel="noreferrer">Xで開く</a><button id="closeViewer" type="button">閉じる</button></div></div>
 </dialog>
-<script src="public.js?v=5a2482ae23"></script>
-<script src="app.js?v=470a776169"></script>
+<script src="public.js?v=de052b9870"></script>
+<script src="app.js?v=d3b51f6504"></script>
 </body>
 </html>

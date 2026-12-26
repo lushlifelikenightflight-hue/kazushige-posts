@@ -6,8 +6,8 @@ const el = (tag, props = {}, ...children) => {
   return node;
 };
 const count = n => n.toLocaleString('ja-JP');
-const DEFAULTS = {q: '', period: '', kind: 'all', media: '', sort: 'new', view: '', page: '1'};
-const NARROW = {q: '', period: '', kind: 'all', media: ''};
+const DEFAULTS = {q: '', period: '', kind: 'post', media: '', sort: 'new', view: '', page: '1'};
+const NARROW = {q: '', period: '', kind: 'post', media: ''};
 const state = {...DEFAULTS};
 let total = 0, request = null, stored = 0, span = [], posts = [], shots = [], shot = 0;
 history.scrollRestoration = 'manual';
@@ -144,12 +144,47 @@ function lay() {
   return pages;
 }
 
+// 画面の持ち方。low はスマホを横にした見開き、thin はスマホを縦にした1ページずつ。
+const low = () => matchMedia('(orientation:landscape) and (max-height:500px) and (min-width:560px) and (max-width:1024px)').matches;
+const thin = () => matchMedia('(max-width:800px)').matches && !low();
+const toShelf = () => scrollY + $('shelf').getBoundingClientRect().top - 4;
+
+// ページをめくる音。最初に触ったときに用意し、4種類から前と違うものを選ぶ。
+const sound = {on: localStorage.getItem('oto') !== 'off', files: null, buffers: [], last: -1, playing: null};
+async function tune() { // 音は、人が触った後でないと出せない決まりになっている。
+  if (!sound.on || state.view !== 'book') return;
+  try {
+    sound.context ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (sound.context.state !== 'running') sound.context.resume();
+    sound.files ||= Promise.all([1, 2, 3, 4].map(async n => {
+      const response = await fetch(`art/mekuru-${n}.mp3`);
+      if (response.ok) sound.buffers.push(await sound.context.decodeAudioData(await response.arrayBuffer()));
+    }));
+    await sound.files;
+  } catch { sound.files = null; } // 音が用意できなくても、めくれるようにする。
+}
+async function rustle() {
+  if (!sound.on || !sound.context) return;
+  if (!sound.buffers.length) await Promise.race([sound.files, wait(250)]);
+  const {context, buffers} = sound;
+  if (!buffers.length || context.state !== 'running') return;
+  let pick = Math.floor(Math.random() * buffers.length);
+  if (pick === sound.last) pick = (pick + 1) % buffers.length;
+  sound.last = pick;
+  sound.playing?.gain.setTargetAtTime(0, context.currentTime, .03); // 続けてめくったとき、前の音を重ねない。
+  const source = context.createBufferSource(), volume = sound.playing = context.createGain();
+  source.buffer = buffers[pick];
+  source.playbackRate.value = .95 + Math.random() * .1;
+  source.connect(volume).connect(context.destination);
+  source.start();
+}
+
 // 長い文だけ、文字を少し小さくする。それでも入らなければ、ページの中で送る。
 function fit(item) {
   const box = item.querySelector('.sheet');
-  for (const size of [20, 18, 17, 16, 15]) { // 最後は行間も詰め、写真を低くする。
+  for (const size of low() ? [16, 15, 14, 13] : [20, 18, 17, 16, 15]) { // 最後は行間も詰め、写真を低くする。
     item.style.setProperty('--size', size + 'px');
-    item.classList.toggle('tight', size < 16);
+    item.classList.toggle('tight', size < (low() ? 14 : 16));
     if (box.scrollHeight <= box.clientHeight) break;
   }
   box.onscroll = () => item.classList.toggle('long', box.scrollHeight - box.clientHeight - box.scrollTop > 4);
@@ -158,20 +193,104 @@ function fit(item) {
 const fitAll = () => $('list').querySelectorAll('.book>.page').forEach(fit);
 
 // 紙を1枚めくる。めくり終わるまで、下に古いページの写しを残しておく。
+// 閉じた本。読み込む間に置き、投稿がそろったら表紙を開く。
+let tome = null, asked = null;
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+function place() {
+  const list = $('list');
+  Object.assign(tome.style, {left: list.offsetLeft + 'px', top: list.offsetTop + 'px', width: list.offsetWidth + 'px', height: (thin() ? Math.min(list.offsetHeight, innerHeight * .7, 520) : list.offsetHeight) + 'px'});
+  tome.classList.toggle('thin', thin());
+}
+function shut(top) {
+  leaveTome();
+  $('list').replaceChildren();
+  $('list').className = 'book';
+  const front = el('div', {className: 'front'}, scene('hyoshi'), el('b', {}), el('p', {textContent: 'さがしています…'}));
+  front.firstChild.className = '';
+  tome = el('div', {id: 'tome', inert: true}, el('div', {className: 'brim'}), el('div', {className: 'lid'}, front, el('div', {className: 'inside'})));
+  tome.setAttribute('aria-hidden', 'true');
+  $('shelf').append(tome);
+  place();
+  if (low()) scrollTo(0, toShelf());
+  else if (top !== undefined) scrollTo(0, top);
+}
+function leaveTome() {
+  tome?.remove();
+  tome = null;
+  $('list').getAnimations().forEach(move => move.cancel());
+}
+function openTome() {
+  const mine = tome, [brim, lid] = tome.children, single = thin(), timing = {duration: 1300, easing: 'cubic-bezier(.5,.05,.25,1)', fill: 'both'};
+  place();
+  if (!single) { // 表紙の裏には、開いた後の左半分をそのまま写しておく。開き終わると、下の本物と重なる。
+    const copy = $('list').cloneNode(true);
+    copy.querySelectorAll('img').forEach(image => { image.loading = 'eager'; image.decoding = 'sync'; });
+    lid.lastChild.append(copy);
+  }
+  mine.classList.add('open');
+  rustle();
+  const slide = [{transform: 'translateX(-25%)'}, {transform: 'none'}];
+  if (!single) {
+    mine.animate(slide, timing);
+    $('list').animate(slide, timing);
+    $('list').animate([{clipPath: 'inset(-60px -60px -60px 50%)'}, {clipPath: 'inset(-60px -60px -60px 50%)'}], timing); // 左半分は、表紙が開き終わるまで見せない。
+  }
+  brim.animate([{opacity: 1}, {opacity: 0}], {...timing, duration: 700});
+  if (single) lid.animate([{opacity: 1, offset: .6}, {opacity: 0}], timing);
+  lid.animate([{transform: 'rotateY(0)'}, {transform: `rotateY(${single ? -110 : -180}deg)`}], timing).finished.then(() => { if (tome === mine) leaveTome(); }, () => {});
+}
+
+const STRIPS = 12;
 function flip(old, by) {
-  $('list').querySelectorAll('.leaf,.stay').forEach(node => node.remove());
+  leaveTome();
+  $('list').querySelectorAll('.leaf,.stay,.cast').forEach(node => node.remove());
+  rustle();
   if (old.length < 2 || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  if (matchMedia('(max-width:800px)').matches) return $('list').animate([{transform: `translateX(${by > 0 ? 40 : -40}px)`, opacity: .3}, {}], {duration: 260, easing: 'ease-out'});
+  if (thin()) return $('list').animate([{transform: `translateX(${by > 0 ? 40 : -40}px)`, opacity: .3}, {}], {duration: 260, easing: 'ease-out'});
   const fresh = [...$('list').children].map(node => node.cloneNode(true));
   const [front, back, stay] = by > 0 ? [old[1], fresh[0], old[0]] : [old[0], fresh[1], old[1]];
   const side = by > 0 ? 'right' : 'left';
-  const paper = page => { const copy = el('div', {className: page.className}, ...page.childNodes); copy.style.cssText = page.style.cssText; return copy; };
-  const cover = (className, ...pages) => { const node = el('li', {className, inert: true}, ...pages.map(page => paper(page))); node.setAttribute('aria-hidden', 'true'); return node; };
-  const leaf = cover('leaf ' + side, front, back), under = cover('stay ' + (by > 0 ? 'left' : 'right'), stay);
-  $('list').append(under, leaf);
-  for (const [node, page] of [[leaf.children[0], front], [under.children[0], stay]]) node.querySelector('.sheet').scrollTop = page.top; // 送った長文を先頭へ戻さない。
-  leaf.animate([{transform: 'rotateY(0)'}, {transform: `rotateY(${by > 0 ? -180 : 180}deg)`}], {duration: 750, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'forwards'})
-    .finished.then(() => { leaf.remove(); under.remove(); }, () => {});
+  const other = by > 0 ? 'left' : 'right', copies = [];
+  const paper = page => {
+    const copy = el('div', {className: page.className}, ...[...page.childNodes].map(node => node.cloneNode(true)));
+    copy.style.cssText = page.style.cssText;
+    copy.querySelectorAll('img').forEach(image => { image.loading = 'eager'; image.decoding = 'sync'; });
+    copies.push([copy, page.top || 0]);
+    return copy;
+  };
+  const cover = (className, ...nodes) => { const node = el('li', {className, inert: true}, ...nodes); node.setAttribute('aria-hidden', 'true'); return node; };
+  // 紙を縦に細く分け、とじ目の側から順につなぐ。1本ずつ少し曲げると、厚い紙がしなって見える。
+  const wide = $('list').querySelector('.page').getBoundingClientRect().width, slim = wide / STRIPS, strips = [];
+  const face = (page, className, i) => {
+    const copy = paper(page);
+    copy.style.width = wide + 'px';
+    copy.style.left = (page.matches('.recto') ? -i * slim : (i + 1) * slim + 1 - wide) + 'px';
+    return el('div', {className: 'face ' + className}, copy);
+  };
+  for (let i = 0; i < STRIPS; i++) {
+    strips.push(el('div', {className: 'strip'}, face(front, 'front', i), face(back, 'back', i)));
+    if (i) strips[i - 1].append(strips[i]);
+  }
+  strips.at(-1).append(el('div', {className: 'rim'}));
+  const leaf = cover('leaf ' + side, strips[0]), under = cover('stay ' + other, paper(stay)), shades = [cover('cast ' + side), cover('cast ' + other)];
+  leaf.style.setProperty('--strip', slim + 'px');
+  $('list').append(under, ...shades, leaf);
+  for (const [copy, top] of copies) if (top) copy.querySelector('.sheet').scrollTop = top; // 送った長文を先頭へ戻さない。
+  // 指でつまんだ外側が先に持ち上がり、後半は空気に押されて外側が遅れる。
+  const times = Array.from({length: 31}, (_, n) => n / 30), timing = {duration: 950, fill: 'forwards'};
+  const base = t => 180 * (t < .5 ? 2 ** 1.4 * t ** 2.4 : 1 - 2 ** 1.4 * (1 - t) ** 2.4), bend = t => (66 * Math.sin(2 * Math.PI * t) + 26 * Math.sin(Math.PI * t) ** 2) / STRIPS, way = by > 0 ? -1 : 1;
+  const cos = degree => Math.cos(degree * Math.PI / 180), night = theme.now === 'yoru' ? 1.5 : 1;
+  const run = strips[0].animate(times.map(t => ({transform: `rotateY(${way * base(t)}deg)`})), timing);
+  const joint = times.map(t => ({transform: `rotateY(${way * bend(t)}deg)`}));
+  strips.forEach((strip, i) => {
+    if (i) strip.animate(joint, timing);
+    const angle = t => Math.min(180, base(t) + i * bend(t)), dim = page => page.matches('.verso') ? .4 * night : .2 * night; // 光は左上から当たる。
+    strip.children[0].animate(times.map(t => ({'--dim': dim(front) * (1 - cos(angle(t)))})), timing);
+    strip.children[1].animate(times.map(t => ({'--dim': dim(back) * (1 + cos(angle(t)))})), timing);
+  });
+  shades[0].animate(times.map(t => ({opacity: .5 * Math.max(0, cos(base(t)))})), timing);
+  shades[1].animate(times.map(t => ({opacity: .55 * Math.max(0, -cos(base(t))) * Math.min(1, (1 - t) * 8)})), timing);
+  run.finished.then(() => [leaf, under, ...shades].forEach(node => node.remove()), () => {});
 }
 
 const turn = by => { const page = Number(state.page) + by; if (page >= 1 && page <= pages()) change({page: String(page)}); };
@@ -182,7 +301,7 @@ function row(post) {
   const [year, month, day] = date.split('-').map(Number);
   const week = '日月火水木金土'[new Date(year, month - 1, day).getDay()];
   const body = el('div', {className: 'post'});
-  if (post.reply_to) body.append(el('p', {className: 'to', textContent: `@${post.reply_to} への返信`}));
+  if (post.reply_to) body.append(el('p', {className: 'to', textContent: post.reply_to.toLowerCase() === $('handle').dataset.name?.toLowerCase() ? '自分の投稿への返信' : `@${post.reply_to} への返信`}));
   if (post.text.length) body.append(el('div', {className: 'text'}, ...rich(post.text)));
   if (post.quote) {
     const from = `@${post.quote.author} の投稿を引用`, words = post.quote.text.length;
@@ -244,8 +363,8 @@ function periods(months) {
   $('periods').replaceChildren(...nodes);
   $('periods').scrollLeft = left;
   const picked = $('periods').querySelector('[aria-pressed=true]');
-  if (matchMedia('(max-width:800px)').matches && picked) $('periods').scrollLeft = picked.offsetLeft - $('periods').offsetLeft - 60;
-  if (!matchMedia('(max-width:800px)').matches && picked) { // 選んだ年と月の欄が枠の外に隠れないようにする。
+  if ((thin() || low()) && picked) $('periods').scrollLeft = picked.offsetLeft - $('periods').offsetLeft - 60;
+  if (!thin() && !low() && picked) { // 選んだ年と月の欄が枠の外に隠れないようにする。
     const box = $('periods'), year = box.querySelector(`[data-period="${chosen}"]`) || picked;
     const start = year.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop, end = (box.querySelector('.months') || year).getBoundingClientRect().bottom - year.getBoundingClientRect().top + start;
     if (end > box.scrollTop + box.clientHeight) box.scrollTop = Math.min(start, end - box.clientHeight + 8);
@@ -262,14 +381,14 @@ function ending() {
 
   const narrowed = state.period || state.kind !== 'all' || state.media;
   end.replaceChildren(scene('sorry'), el('p', {className: 'none', textContent: '該当する投稿がありません'}),
-    narrowed ? el('button', {type: 'button', textContent: '期間と種類の絞り込みを外す', onclick: () => change({...NARROW, q: state.q})})
+    narrowed ? el('button', {type: 'button', textContent: state.kind === 'post' && !state.period && !state.media ? '返信も含めて探す' : '期間と種類の絞り込みを外す', onclick: () => change({...NARROW, kind: 'all', q: state.q})})
       : el('button', {type: 'button', textContent: '検索の言葉を消す', onclick: () => { change({q: ''}); $('q').focus(); }}));
 }
 
 function heading() {
   const [year, month] = state.period.split('-');
   const names = [year && year + '年' + (month ? Number(month) + '月' : ''), state.q && `「${state.q}」`,
-    {post: '投稿だけ', reply: '返信だけ'}[state.kind], state.media && state.view !== 'photo' && '画像・動画つき'].filter(Boolean);
+    {all: '投稿と返信', reply: '返信だけ'}[state.kind], state.media && state.view !== 'photo' && '画像・動画つき'].filter(Boolean);
   const from = (state.page - 1) * size();
   $('total').replaceChildren(names.length ? el('i', {textContent: names.join('・'), title: names.join('・')}) : '', el('b', {textContent: `${count(total)}件`}),
     total > size() ? el('span', {textContent: `${count(from + 1)}〜${count(from + posts.length)}件目`}) : '');
@@ -305,6 +424,9 @@ async function load(top, by = 0) {
   const paging = $('pager').contains(document.activeElement);
   $('list').setAttribute('aria-busy', 'true');
   $('end').hidden = true; // 前の「該当なし」を、次の検索中に残さない。
+  // 初めて開くときと、言葉を変えて探すときは、閉じた本から始める。
+  if (state.view === 'book' && !by && !calm() && (asked !== state.q || $('list').className !== 'book')) shut(top);
+  asked = state.q;
   let shown = 0;
   const show = () => { shown = performance.now(); $('loading').hidden = false; };
   const timer = setTimeout(show, by ? 250 : 0); // ページをめくるときは、遅いときだけ出す。
@@ -331,11 +453,15 @@ async function load(top, by = 0) {
     periods(data.months);
     ending();
     pager();
+    $('list').style.setProperty('--read', pages() > 1 ? (state.page - 1) / (pages() - 1) : .5); // 左右の紙の束の厚み。
     fitAll(); // 本の幅と高さが決まってから測る。
-    if (by) flip(old, by);
+    if (tome && !(state.view === 'book' && total)) leaveTome();
+    if (tome && !tome.matches('.open')) openTome(); // まだ閉じていれば開く。
+    else if (by) flip(old, by);
     if (settle && state.view === 'book') $('list').focus({preventScroll: true}); // すぐ左右キーでめくれるように。
     settle = false;
-    if (by && matchMedia('(max-width:800px)').matches) top = scrollY + $('shelf').getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pinned')) - 16;
+    if (state.view === 'book' && total && low()) top = toShelf();
+    if (by && thin()) top = scrollY + $('shelf').getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pinned')) - 16;
     if (top !== undefined) scrollTo(0, top);
     if (paging) $('list').focus({preventScroll: true});
     fill(mine);
@@ -344,6 +470,7 @@ async function load(top, by = 0) {
     $('end').hidden = false;
     $('end').className = 'box';
     $('end').replaceChildren(el('p', {textContent: error.message}), el('button', {type: 'button', textContent: 'もう一度試す', onclick: () => load(top)}));
+    leaveTome();
     $('list').replaceChildren();
     $('pager').hidden = $('prev').hidden = $('next').hidden = true;
   } finally {
@@ -442,9 +569,24 @@ addEventListener('scroll', () => { // 「進む」と再読み込みでも、読
   clearTimeout(saving);
   saving = setTimeout(() => { if (!$('list').hasAttribute('aria-busy')) history.replaceState({top: scrollY}, ''); }, 150);
 }, {passive: true});
-addEventListener('resize', () => { pin(); fitAll(); });
+let lying = low();
+addEventListener('resize', () => {
+  pin();
+  $('list').querySelectorAll('.leaf,.stay,.cast').forEach(node => node.remove());
+  if (tome) tome.matches('.open') ? leaveTome() : place();
+  fitAll();
+  if (low() !== lying && (lying = low()) && state.view === 'book' && total) scrollTo(0, toShelf()); // 横に持ち替えたら、本を画面に合わせる。
+});
+$('sound').setAttribute('aria-pressed', sound.on);
+$('sound').onclick = () => {
+  sound.on = !sound.on;
+  localStorage.setItem('oto', sound.on ? 'on' : 'off');
+  $('sound').setAttribute('aria-pressed', sound.on);
+  tune().then(rustle); // 入れたときに、どんな音か分かるように1回鳴らす。
+};
+for (const name of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(name, tune, {capture: true, passive: true});
 
-for (const name of ['sorry', 'bear', 'tree', 'cat', 'letter', ...ART.map(([name]) => name)]) new Image().src = theme.art(name); // めくる途中で絵が遅れて出ないように、先に読む。
+for (const name of ['hyoshi', 'sorry', 'bear', 'tree', 'cat', 'letter', ...ART.map(([name]) => name)]) new Image().src = theme.art(name); // めくる途中で絵が遅れて出ないように、先に読む。
 readUrl();
 pin();
 refresh().then(() => { load(history.state?.top ?? (state.view === 'book' ? start() : undefined));  }).catch(error => { problem(error); load(); });

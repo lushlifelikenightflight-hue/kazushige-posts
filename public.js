@@ -40,7 +40,7 @@ const ORDER = {new: () => 0, old: () => 0, likes: (a, b) => (b.likes ?? -1) - (a
 
 function find({q, period, kind, media, sort, limit, offset}) {
   const [include, exclude] = parseQuery(q);
-  const base = site.posts.filter(post => (kind === 'all' || (kind === 'reply') === !!post.reply_to) && (!media || post.media.length && !(media === 'live' && post.media.some(m => m.gone)))
+  const base = site.posts.filter(post => (kind === 'all' || (kind === 'reply') === (!!post.reply_to && post.reply_to.toLowerCase() !== site.handle.toLowerCase())) && (!media || post.media.length && !(media === 'live' && post.media.some(m => m.gone)))
     && include.every(term => post.norm.includes(term)) && !exclude.some(term => post.norm.includes(term)));
   const months = new Map();
   for (const post of base) months.set(post.time.slice(0, 7), (months.get(post.time.slice(0, 7)) || 0) + 1);
@@ -77,6 +77,7 @@ async function read() {
   setTimeout(close, Math.min(rest, 2 ** 31 - 1)); // 開いたままの画面も、時刻になったら閉じる。
   if (!response.ok) throw new Error();
   const data = await response.json();
+  site.handle = data.handle;
   const pictures = list => (list || []).map(([type, name]) => ({type: type ? 'video' : 'photo', image: name ? 'https://pbs.twimg.com/' + name : null, gone: name === 0}));
   const clock = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Tokyo', dateStyle: 'short', timeStyle: 'short'});
   site.posts = data.posts.map(([id, ts, text, [likes, reposts, replies, views], media, quote, reply_to]) => ({

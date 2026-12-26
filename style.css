@@ -1,6 +1,6 @@
 /* 昼は古い紙に細いペン、夜は黒い地に木炭。色はここだけで決める。 */
-:root{--ground:#d8d0bf;--paper:#f4eedf;--ink:#2a2521;--sub:#625849;--line:#b8ad98;--accent:#71302b;--deep:#54211d;--on:#f7f0e2;--mark:#e3cb86;--link:#3b5262;--cover:#3a4136;--shade:#1d150c;--fold:17%;--fold2:4%;--soft:#e7dfcd;--focus:#1f5a8a;color-scheme:light}
-:root[data-theme=yoru]{--ground:#0d0c0b;--paper:#191715;--ink:#e3dac8;--sub:#a59b8a;--line:#443e36;--accent:#b88f52;--deep:#cda668;--on:#17130e;--mark:#6b5424;--link:#b9c6cc;--cover:#2c2722;--shade:#000;--fold:34%;--fold2:9%;--soft:#25221e;--focus:#8fc0e6;color-scheme:dark}
+:root{--ground:#d8d0bf;--paper:#f4eedf;--ink:#2a2521;--sub:#625849;--line:#b8ad98;--accent:#71302b;--deep:#54211d;--on:#f7f0e2;--mark:#e3cb86;--link:#3b5262;--cover:#4b2a20;--gold:#b08a4a;--crest:#fff7;--leaf:#f4eedf;--tan:#a8763a2e;--glow:#0000;--kami:url(art/hiru-kami.webp);--edge:#e2d3b2;--shade:#1d150c;--fold:17%;--fold2:4%;--soft:#e7dfcd;--focus:#1f5a8a;color-scheme:light}
+:root[data-theme=yoru]{--ground:#0d0c0b;--paper:#191715;--ink:#e3dac8;--sub:#a59b8a;--line:#443e36;--accent:#b88f52;--deep:#cda668;--on:#17130e;--mark:#6b5424;--link:#b9c6cc;--cover:#35231b;--gold:#7d6334;--crest:#fff1c80f;--leaf:#251e18;--tan:#0006;--glow:#b88f5226;--kami:url(art/yoru-kami.webp);--edge:#a08a66;--shade:#000;--fold:34%;--fold2:9%;--soft:#25221e;--focus:#8fc0e6;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.8 Cambria,"BIZ UDPMincho","BIZ UDPMincho Medium","Yu Mincho","Hiragino Mincho ProN",serif;overflow-y:scroll}
 b,h1,h2,h3,legend,.main{font-weight:600}
@@ -24,6 +24,8 @@ h1 img{width:60px;height:56px;object-fit:contain}
 h1 span{font-weight:400;font-size:16px;letter-spacing:0;color:var(--sub)}
 .actions{display:flex;gap:8px}
 .actions .tone{margin-right:8px}
+body:not(.reading) #soundBox{display:none}
+#sound{border-radius:3px}
 header #form .tone button{height:56px}
 header #form{display:flex;gap:10px;padding-top:10px}
 .field{flex:1;min-width:0}
@@ -212,17 +214,30 @@ img#loading{position:static;translate:none;margin:20px auto 0;padding:0;border:0
 .reading #periods .months button{flex:1;padding:0 8px;align-items:center}
 .reading .months .n{display:inline}
 .reading #list{grid-column:2}
-.reading #shelf{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:14px;align-items:center}
+.reading #shelf{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:2px;align-items:center}
 .reading .pager{margin-top:22px}
 .turn{width:48px;height:88px;padding:0 0 4px;border:0;background:none;font-size:34px;color:var(--sub)}
 .turn:hover:not(:disabled){color:var(--ink)}
-#list.book{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:10px;overflow:visible;border:0;border-radius:4px;background:var(--cover);box-shadow:0 2px 0 var(--shade),0 26px 40px -24px var(--shade);perspective:5000px}
+#list.book{position:relative;display:grid;grid-template-columns:1fr 1fr;--pt:14px;--pb:27px;--ps:48px;--under:16px;--fat:28px;--in:5px;--read:.5;padding:var(--pt) var(--ps) var(--pb);overflow:visible;border:1px solid #0000;border-image:url(art/corners.webp) 50%/60px/3px;border-radius:5px;perspective:3800px;
+  background:linear-gradient(to right,#0000,color-mix(in srgb,var(--shade) 75%,transparent) 12%,#ffffff1f 38%,#ffffff2b 50%,#ffffff1f 62%,color-mix(in srgb,var(--shade) 75%,transparent) 88%,#0000) center/76px 100% no-repeat,
+    linear-gradient(var(--gold) 0 0) 50% var(--in)/calc(100% - 2*var(--in)) 1px no-repeat,linear-gradient(var(--gold) 0 0) 50% calc(100% - var(--in))/calc(100% - 2*var(--in)) 1px no-repeat,linear-gradient(var(--gold) 0 0) var(--in) 50%/1px calc(100% - 2*var(--in)) no-repeat,linear-gradient(var(--gold) 0 0) calc(100% - var(--in)) 50%/1px calc(100% - 2*var(--in)) no-repeat,
+    url(art/leather.webp) 0 0/420px,var(--cover);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--shade) 60%,transparent),inset 0 2px 2px -1px #ffffff40,0 4px 0 color-mix(in srgb,var(--cover) 70%,#000),0 8px 0 color-mix(in srgb,var(--cover) 42%,#000),0 10px 3px var(--shade),0 16px 14px -2px color-mix(in srgb,var(--shade) 75%,transparent),0 34px 44px -10px color-mix(in srgb,var(--shade) 75%,transparent),0 0 110px var(--glow)}
+/* 左右に重なる紙の束。読み進むほど右が薄く、左が厚くなる（--read は app.js が入れる）。 */
+#list.book::before,#list.book::after{content:"";position:absolute;top:calc(var(--pt) - 5px);bottom:calc(var(--pb) - var(--under));--w:calc(8px + var(--fat)*var(--read));border:solid #0000;pointer-events:none;filter:drop-shadow(0 2px 2px color-mix(in srgb,var(--shade) 70%,transparent))}
+#list.book::before{left:calc(var(--ps) - var(--w));right:50%;border-width:5px 0 var(--under) var(--w);border-image:url(art/hiru-tabaL.webp) 16 0 36 80 fill}
+#list.book::after{--w:calc(8px + var(--fat)*(1 - var(--read)));right:calc(var(--ps) - var(--w));left:50%;border-width:5px var(--w) var(--under) 0;border-image:url(art/hiru-tabaR.webp) 16 80 36 0 fill}
+:root[data-theme=yoru] #list.book::before{border-image-source:url(art/yoru-tabaL.webp)}
+:root[data-theme=yoru] #list.book::after{border-image-source:url(art/yoru-tabaR.webp)}
 #list.book>li{padding:0;border:0}
 /* 1ページの決まった割り付け。日付とページ番号、本文、写真（あるときだけ34％）、下の段（いいねなどと挿絵）。左右でも、めくる途中でも変えない。 */
-#list.book .page{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:48px minmax(0,1fr) auto 72px;gap:0;min-width:0;height:100%;min-height:0;padding:0 38px;overflow:hidden;color:var(--ink);background:url(art/grain.webp),radial-gradient(120% 90% at 50% 40%,transparent 60%,color-mix(in srgb,var(--shade) 14%,transparent)),var(--paper)}
+#list.book .page{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:48px minmax(0,1fr) auto 72px;gap:0;min-width:0;height:100%;min-height:0;padding:0 36px;overflow:hidden;color:var(--ink);z-index:1;background:var(--kami) 0 0/400px,var(--wave,none),radial-gradient(105% 85% at 50% 45%,transparent 58%,var(--tan)),var(--leaf)}
 /* とじ目に向かって暗くなる影で、2枚が1冊につながって見えるようにする。 */
-.book .page::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to left,color-mix(in srgb,var(--shade) var(--fold),transparent),color-mix(in srgb,var(--shade) var(--fold2),transparent) 5%,transparent 11%)}
-.book .page.recto::after{background:linear-gradient(to right,color-mix(in srgb,var(--shade) var(--fold),transparent),color-mix(in srgb,var(--shade) var(--fold2),transparent) 5%,transparent 11%)}
+.book .page::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to left,color-mix(in srgb,var(--shade) calc(var(--fold)*2.6),transparent),color-mix(in srgb,var(--shade) var(--fold),transparent) 2%,color-mix(in srgb,var(--shade) var(--fold2),transparent) 8%,transparent 15%)}
+.book .page.recto::after{background:linear-gradient(to right,color-mix(in srgb,var(--shade) calc(var(--fold)*2.6),transparent),color-mix(in srgb,var(--shade) var(--fold),transparent) 2%,color-mix(in srgb,var(--shade) var(--fold2),transparent) 8%,transparent 15%)}
+/* とじ目からふくらむ紙の、光の当たる所。文字や写真にはかけない。 */
+#list.book .verso{--wave:linear-gradient(to left,transparent 6%,var(--crest) 17%,transparent 36%)}
+#list.book .recto{--wave:linear-gradient(to right,transparent 6%,var(--crest) 17%,transparent 36%)}
 .book .verso{border-radius:2px 0 0 2px}
 .book .recto{border-radius:0 2px 2px 0}
 .book .plate{min-height:0;height:0}
@@ -277,18 +292,65 @@ img#loading{position:static;translate:none;margin:20px auto 0;padding:0;border:0
 .book .number{position:absolute;top:16px;right:38px;font-size:13px;line-height:22px;color:var(--sub)}
 .book .last .foot{border-color:transparent}
 .book .last .sheet{text-align:center;font-size:22px;letter-spacing:.2em}
-#list.book>.leaf,#list.book>.stay{position:absolute;display:block;top:10px;bottom:10px;width:calc(50% - 10px);padding:0;margin:0}
-.book>.left{left:10px}
+#list.book>.leaf,#list.book>.stay,#list.book>.cast{position:absolute;display:block;top:var(--pt);bottom:var(--pb);width:calc(50% - var(--ps));padding:0;margin:0}
+.book>.left{left:var(--ps)}
 .book>.right{left:50%}
-.book>.stay{z-index:1}
-.book>.leaf{z-index:2;transform-style:preserve-3d;transform-origin:left center}
-.book>.leaf.left{transform-origin:right center}
-#list.book .leaf .page{position:absolute;inset:0;backface-visibility:hidden}
-.book .leaf .page:last-child{transform:rotateY(180deg)}
+#list.book>.stay,#list.book>.cast{z-index:2}
+.book>.cast{pointer-events:none;opacity:0;background:linear-gradient(to right,var(--shade),transparent)}
+.book>.cast.left{background:linear-gradient(to left,var(--shade),transparent)}
+/* めくる紙。縦に細く分けてつなぎ、少しずつ角度を変えて、厚い紙のしなりを作る。 */
+#list.book>.leaf{z-index:3;transform-style:preserve-3d}
+.leaf .strip{position:absolute;top:0;bottom:0;left:0;width:var(--strip);transform-style:preserve-3d;transform-origin:left center}
+.leaf .strip .strip{left:100%}
+.leaf.left .strip{left:auto;right:0;transform-origin:right center}
+.leaf.left .strip .strip{right:100%}
+.leaf .face{position:absolute;inset:0 -1px 0 0;overflow:hidden;backface-visibility:hidden}
+.leaf.left .face{inset:0 0 0 -1px}
+.leaf .face.back{transform:translateZ(-3px) rotateY(180deg)}
+.leaf .face::after{content:"";position:absolute;inset:0;z-index:2;background:var(--dark,#1d150c);opacity:var(--dim,0)}
+.leaf .rim{position:absolute;top:0;bottom:0;left:100%;width:3px;transform-origin:left center;transform:rotateY(90deg);background:repeating-linear-gradient(to right,var(--edge) 0 1px,color-mix(in srgb,var(--edge) 70%,var(--shade)) 1px 1.5px)}
+.leaf.left .rim{left:auto;right:100%;transform-origin:right center;transform:rotateY(-90deg)}
+@property --dim{syntax:"<number>";inherits:true;initial-value:0}
+#list.book .leaf .page{position:absolute;top:0;bottom:0}
+#list.book .stay .page{position:absolute;inset:0}
+/* 閉じた本。読み込む間に置き、できたら表紙を開く。箱の位置は app.js が #list に合わせる。 */
+#tome{position:absolute;z-index:4;pointer-events:none;perspective:3800px;transform:translateX(-25%)}
+#tome .lid,#tome .brim{position:absolute;top:0;bottom:0;left:50%;right:0}
+#tome .lid{transform-style:preserve-3d;transform-origin:left center}
+#tome .front,#tome .inside{position:absolute;inset:0;backface-visibility:hidden}
+#tome .front{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2%;border:1px solid #0000;border-image:url(art/corners.webp) 50%/clamp(38px,12%,64px)/3px;border-radius:3px 6px 6px 3px;color:color-mix(in srgb,var(--gold) 70%,#fff3d0);text-align:center;
+  background:linear-gradient(to right,#0009,#fff2 2.5%,#0006 6%,#0000 9%),radial-gradient(90% 70% at 35% 25%,#ffffff1c,#0000 60%,#0004),url(art/leather.webp) 0 0/420px,var(--cover);box-shadow:inset 0 0 0 1px #0008,inset 0 2px 2px -1px #ffffff40}
+/* 背は革のまま、表には絵を貼る。絵の空いた空に、題名を箔で押す。 */
+#tome .front::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(to right,#0000 8.6%,var(--gold) 8.6% calc(8.6% + 2px),#0007 calc(8.6% + 2px),#0000 12%),linear-gradient(100deg,#fff2,#0000 30% 75%,#0002);box-shadow:inset 0 0 0 1px #0009,inset 0 0 26px #0005;pointer-events:none}
+#tome .front img{position:absolute;inset:0 0 0 8.6%;width:91.4%;height:100%;object-fit:cover;object-position:22% 100%;border-radius:0 5px 5px 0}
+#tome .front{container-type:size}
+#tome .front b{position:absolute;z-index:1;left:12%;right:12%;top:6%;height:30%;filter:drop-shadow(0 1px 0 #fff8)}
+#tome .front b::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#5b211b,#8f4034 30%,#64261f 52%,#96483a 72%,#551d18);mask:url(art/daimei.webp) center/contain no-repeat}
+:root[data-theme=yoru] #tome .front b{filter:drop-shadow(0 1px 2px #000)}
+:root[data-theme=yoru] #tome .front b::before{background:linear-gradient(105deg,#b98f4c,#f6dfa8 28%,#cfa75f 48%,#f8e3b4 70%,#b48a48)}
+@container (min-aspect-ratio:1){#tome .front b{left:12%;right:44%;top:8%;height:33%}}
+#tome .front p{position:absolute;z-index:1;left:calc(8.6% + 12px + 6cqw);bottom:5%;text-align:left;color:var(--ink);font-size:13px;letter-spacing:.1em;text-shadow:0 0 6px var(--leaf),0 0 3px var(--leaf),0 0 2px var(--leaf);animation:wait 1.2s ease-in-out infinite alternate}
+#tome.open .front p{animation:none;opacity:0}
+@keyframes wait{to{opacity:.35}}
+#tome .inside{transform:rotateY(180deg);overflow:clip;overflow-clip-margin:4px}
+#tome .inside>ol{position:absolute!important;top:0;left:0;height:100%!important;width:200%!important;margin:0;clip-path:none!important;transform:none!important}
+/* 閉じた本の、下に見える紙の束と裏表紙 */
+#tome .brim{border-radius:3px 6px 6px 3px;box-shadow:0 1px 0 #0008,0 9px 0 var(--edge),0 10px 0 #0006,0 14px 0 color-mix(in srgb,var(--cover) 70%,#000),0 16px 4px var(--shade),0 26px 30px -4px color-mix(in srgb,var(--shade) 75%,transparent)}
+#tome.thin{transform:none}
+#tome.thin .lid,#tome.thin .brim{left:0}
+#tome.thin .inside{background:url(art/leather.webp) 0 0/420px,var(--cover)}
+.reading #shelf:has(#tome:not(.open)) #list{visibility:hidden}
+.reading #shelf:has(#tome)::after{visibility:hidden}
+body:has(#tome) #loading{opacity:0}
+.reading #periods:empty{min-height:36px}
+/* しおりのひも */
+.reading #shelf{position:relative}
+.reading #shelf:has(.book)::after{content:"";position:absolute;left:calc(50% + 15px);bottom:-10px;width:11px;height:26px;pointer-events:none;background:linear-gradient(to right,#0004,#fff3 40%,#0003),#8c2f2a;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 6px),0 100%);filter:drop-shadow(0 1px 1px #000)}
+:root[data-theme=yoru] #shelf:has(.book)::after{background:linear-gradient(to right,#0005,#fff2 40%,#0005),#6d2a24}
 
 /* パソコンでは、見出しからページ番号までを窓の高さに収め、縦に送らずに読む。残った高さを本に使う。 */
-@media(min-width:801px){
-  .reading{display:flex;flex-direction:column;height:100vh;min-height:520px;overflow-y:auto}
+@media(min-width:1025px),(min-width:801px) and (min-height:501px){
+  .reading{display:flex;flex-direction:column;height:100vh;min-height:520px;overflow:hidden}
   .reading header{position:static;padding:10px 0}
   .reading .top{display:contents}
   .reading .actions{grid-area:1/3;white-space:nowrap}
@@ -302,11 +364,11 @@ img#loading{position:static;translate:none;margin:20px auto 0;padding:0;border:0
   .reading .tools{margin-bottom:6px}
   .reading #shelf{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);max-height:900px}
   .reading .body:has(#end:not([hidden])) #shelf{display:none}
-  .reading .pager{margin-top:12px}
+  .reading .pager{margin-top:16px}
   #list.book{height:100%;min-height:0;grid-template-rows:minmax(0,1fr)}
 }
 /* 年や条件を選んでも、本の位置と大きさが変わらないように、上の段の高さを決めておく。 */
-@media(min-width:801px){
+@media(min-width:1025px),(min-width:801px) and (min-height:501px){
   .reading .tools{flex-wrap:nowrap}
   .reading .result{flex:1;min-width:0;flex-wrap:nowrap;white-space:nowrap}
   .reading #total{display:flex;align-items:baseline;min-width:0}
@@ -316,11 +378,13 @@ img#loading{position:static;translate:none;margin:20px auto 0;padding:0;border:0
   .reading #periods .months button{min-height:0;height:28px;padding:0 4px}
   .reading .noyear{display:block;line-height:28px;text-align:center;font-size:13px;color:var(--sub)}
   .reading #periods>button{flex:1 1 0;min-height:32px}
-  .reading #periods{margin-bottom:8px}
+  .reading #periods{margin-bottom:12px}
+  .reading #periods:empty{min-height:62px}
+  .reading .pager{min-height:44px}
   .reading #periods>.all{flex:0 0 164px}
   .reading .body:not(:has(#end:not([hidden]))) .pager[hidden]{display:flex;visibility:hidden}
 }
-@media(min-width:801px) and (max-width:1100px){
+@media(min-width:1025px) and (max-width:1100px),(min-width:801px) and (max-width:1100px) and (min-height:501px){
   .reading .tools{flex-direction:column;align-items:stretch;gap:4px}
   .reading .result{flex:none;height:28px}
   .reading #periods{padding:0;flex-wrap:wrap;gap:0}
@@ -337,9 +401,11 @@ img#loading{position:static;translate:none;margin:20px auto 0;padding:0;border:0
   .reading .actions button,.reading .actions .tab{padding:0 10px;font-size:14px}
   .reading #search{padding:0 20px;font-size:18px}
   .reading #state{grid-area:2/1/3/4;height:20px}
-  .reading .pager{margin-top:8px}
+  .reading .pager{margin-top:13px}
 }
-@media(max-height:820px) and (min-width:801px){
+@media(max-height:820px) and (min-width:1025px),(max-height:820px) and (min-height:501px) and (min-width:801px){
+  #list.book{--pt:11px;--pb:21px;--under:11px;--in:4px;border-image-width:50px}
+  .reading #periods{margin-bottom:10px}
   #list.book .page{grid-template-rows:42px minmax(0,1fr) auto 58px}
   #list.book .page:has(.plate .pics){grid-template-rows:42px minmax(0,1fr) 29% 58px}
   .book .page:has(.plate .pics) .plate{padding-bottom:8px}
@@ -350,21 +416,22 @@ img#loading{position:static;translate:none;margin:20px auto 0;padding:0;border:0
   .book .art{bottom:5px;height:46px}
   :root[data-theme=yoru] .book .art{bottom:3px;height:53px}
 }
-@media(min-width:801px){
+@media(min-width:1025px),(min-width:801px) and (min-height:501px){
   .book .tight .text,.book .tight .quote{line-height:1.55}
   .book .tight .quote{font-size:14px}
   #list.book .page.tight:has(.plate .pics){grid-template-rows:48px minmax(0,1fr) 24% 72px}
 }
-@media(max-height:820px) and (min-width:801px){#list.book .page.tight:has(.plate .pics){grid-template-rows:42px minmax(0,1fr) 24% 58px}}
+@media(max-height:820px) and (min-width:1025px),(max-height:820px) and (min-height:501px) and (min-width:801px){#list.book .page.tight:has(.plate .pics){grid-template-rows:42px minmax(0,1fr) 24% 58px}}
 /* 幅が狭いときは、挿絵のある側だけを空ける。 */
 @media(max-width:1180px){
   .reading #handle{display:none}
   .book .foot{padding:0 0 0 66px;font-size:12px}
   .book .recto .foot{padding:0 66px 0 0}
 }
-@media(max-width:800px){
+@media(max-width:800px),(orientation:landscape) and (max-height:500px) and (min-width:560px) and (max-width:1024px){
   .wrap{padding:0 16px}
   .body{display:block;padding-top:12px}
+  .reading .body{overflow-x:clip}
   #periods{position:static;max-height:none;display:flex;overflow-x:auto;gap:4px;margin:0 -16px 12px;padding:4px 16px}
   #periods button,nav .all,nav .year{flex:none;width:auto;display:flex;gap:6px;white-space:nowrap}
   nav .bar{display:none}
@@ -396,19 +463,26 @@ img#loading{position:static;translate:none;margin:20px auto 0;padding:0;border:0
   .foot{grid-template-columns:repeat(4,1fr) auto;font-size:12px;line-height:1.4}
   .foot b{display:block;margin:0;font-size:15px}
   header #form{gap:6px}
-  #search{height:52px;padding:0 14px;font-size:18px}
+  #search{height:52px;padding:0 11px;font-size:17px}
   .actions button,.actions .tab{flex:1;font-size:14px;padding:0 6px}
-  #q{font-size:18px;height:52px}
-  .reading #periods{flex-wrap:nowrap;overflow-x:auto;margin:0;padding:0 12px}
+  #q{font-size:16px;height:52px;padding:0 10px}
+  .reading #periods{flex-wrap:nowrap;overflow-x:auto;margin:0 0 12px;padding:0 12px}
   .reading #periods>button{flex:none;padding:0 12px}
   .pager .side{padding:0 12px}
   .pager .jump{margin:0}
   .pager .jump input{width:68px}
   .reading .months{display:contents}
   .reading #periods .months button{flex:none;min-height:36px;padding:0 10px;font-size:15px;order:0}
+}
+/* スマホを縦に持ったとき。1ページずつ縦に並べる。 */
+@media(max-width:800px) and (orientation:portrait),(max-width:800px) and (min-height:501px),(max-width:559px){
   .reading #shelf{display:block}
+  .reading #shelf:has(#tome:not(.open)) #list{min-height:min(70vh,520px)}
+  #list.book .page{--wave:none!important}
   .turn{display:none}
-  #list.book{grid-template-columns:1fr;height:auto;padding:6px}
+  #list.book{--pt:11px;--pb:14px;--ps:11px;--in:3px;grid-template-columns:1fr;height:auto;border-image-width:40px;border-image-outset:3px}
+  #list.book::before,#list.book::after,.reading #shelf:has(.book)::after{display:none}
+  #list.book{background:url(art/leather.webp) 0 0/420px,var(--cover)}
   #list.book .page{height:auto;grid-template-rows:48px minmax(96px,auto) auto 72px;padding:0 20px;border-radius:0}
   #list.book .page:has(.plate .pics){grid-template-rows:48px minmax(60px,auto) 210px 72px}
   .book .art,.book .recto .art{width:60px;height:52px}
@@ -420,3 +494,41 @@ img#loading{position:static;translate:none;margin:20px auto 0;padding:0;border:0
   .book .sheet{overflow:visible;padding-bottom:14px}
   .book .pics>*{width:auto!important;height:100%!important;aspect-ratio:auto}
 }
+@media(max-width:800px) and (orientation:portrait) and (hover:none){.reading #shelf:has(.book)::before{content:"スマホを横にすると、見開きで読めます";display:block;margin:-4px 0 12px;text-align:center;font-size:13px;color:var(--sub)}}
+/* スマホを横に持ったとき。本を画面いっぱいの見開きにする。検索や絞り込みは、上へ送ると出る。 */
+@media (orientation:landscape) and (max-height:500px) and (min-width:560px) and (max-width:1024px){
+  .reading header{position:static}
+  .reading .wrap{padding:0 6px}
+  .reading .top{display:none}
+  .reading .filters{flex-wrap:nowrap}
+  .reading .filters select{flex:1 1 0}
+  .reading header #form{padding-top:0}
+  .reading #periods{margin:0 0 8px;padding:0 4px}
+  .reading #shelf{height:calc(100vh - 8px);height:calc(100svh - 8px);grid-template-columns:26px minmax(0,1fr) 26px;grid-template-rows:minmax(0,1fr)}
+  .reading .body:has(#end:not([hidden])) #shelf{display:none}
+  .turn{width:26px;font-size:28px}
+  #list.book{--pt:9px;--pb:17px;--ps:24px;--in:3px;--fat:12px;--under:9px;height:100%;min-height:0;grid-template-rows:minmax(0,1fr);border-image-width:38px;border-image-outset:2px}
+  #list.book .page{grid-template-rows:30px minmax(0,1fr) auto 40px;padding:0 17px}
+  #list.book .page:has(.plate .pics){grid-template-rows:30px minmax(0,1fr) 36% 40px}
+  .book .page:has(.plate .pics) .plate{padding:2px 0 6px}
+  #list.book .page.quoting .plate{margin-bottom:4px;padding:2px 10px 5px}
+  .book .pics>*{width:auto!important;height:100%!important;aspect-ratio:auto;border-width:3px}
+  .book .quote .pics{height:52px}
+  .book time{margin:0;padding-top:4px;font-size:12px}
+  .book time b{font-size:13px}
+  .book .number{top:6px;right:17px;font-size:12px}
+  .book .long::before{top:6px;right:62px;padding:0 6px;font-size:11px;line-height:20px}
+  .book .post>.text{line-height:1.6}
+  .book .quote{font-size:13px;line-height:1.5}
+  .book .tight .text,.book .tight .quote{line-height:1.45}
+  #list.book .page.tight:has(.plate .pics){grid-template-rows:30px minmax(0,1fr) 28% 40px}
+  .book .foot{padding:0 0 0 46px;font-size:10px;line-height:1.25}
+  .book .recto .foot{padding:0 46px 0 0}
+  .book .foot b{font-size:13px}
+  .book .foot a{font-size:11px}
+  .book .art,:root[data-theme=yoru] .book .art{left:-6px;bottom:3px;width:44px;height:36px}
+  .book .recto .art,:root[data-theme=yoru] .book .recto .art{left:auto;right:-6px}
+  #list.book .page .art[data-art=bass]{width:42px}
+  .reading .pager{margin:14px 0}
+}
+@media(max-height:521px) and (min-width:1025px){.reading{overflow:hidden auto}}
