@@ -61,8 +61,20 @@ function refresh() {
   return reading ||= read().catch(() => { reading = null; throw new Error('投稿を読み込めませんでした。通信を確かめて、もう一度試してください。'); });
 }
 
+// 限定公開。期限はサーバーの時計で見る。投稿データは owari.yml が期限の後に外す。
+const END = Date.parse('2027-01-01T00:00:00+09:00');
+const close = () => location.replace('owari.html');
+
+async function left() { // 終わりまでのミリ秒。
+  let now = Date.now();
+  try { now = Date.parse((await fetch('owari.html?t=' + now, {method: 'HEAD', cache: 'no-store'})).headers.get('Date')) || now; } catch { /* 読めなければ手元の時計で見る。 */ }
+  return END - now;
+}
+
 async function read() {
-  const response = await fetch(document.querySelector('meta[name=posts]').content);
+  const [response, rest] = await Promise.all([fetch(document.querySelector('meta[name=posts]').content), left()]);
+  if (rest <= 0) { close(); return new Promise(() => {}); }
+  setTimeout(close, Math.min(rest, 2 ** 31 - 1)); // 開いたままの画面も、時刻になったら閉じる。
   if (!response.ok) throw new Error();
   const data = await response.json();
   const pictures = list => (list || []).map(([type, name]) => ({type: type ? 'video' : 'photo', image: name ? 'https://pbs.twimg.com/' + name : null, gone: name === 0}));
@@ -76,7 +88,7 @@ async function read() {
   span = [first, last].map(day => Number(day.slice(0, 4)));
   $('handle').dataset.name = data.handle;
   $('handle').replaceChildren(el('a', {href: `https://x.com/${data.handle}`, target: '_blank', rel: 'noreferrer', textContent: '@' + data.handle}));
-  $('state').textContent = `${count(stored)}件（${first}〜${last}）`;
+  $('state').textContent = `${count(stored)}件（${first}〜${last}）　2026年12月31日 23:59までの限定公開`;
   $('state').className = '';
   pin();
 }

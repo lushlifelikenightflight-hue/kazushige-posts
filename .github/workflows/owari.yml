@@ -1,0 +1,40 @@
+# 2026年12月31日 23:59（日本時間）を過ぎたら、投稿データを外して「公開は終わりました」のページだけにする。
+name: 公開を終える
+on:
+  schedule: # UTC。日本時間の1月1日 0:01 から。遅れや失敗に備えて何度か動かす。
+    - cron: '1,8,16,31,46 15 31 12 *'
+    - cron: '7 16-23 31 12 *'
+    - cron: '7 0-6 1 1 *'
+  workflow_dispatch: # 手で動かしたときは、期限前なら権限の確認だけをする。
+permissions:
+  contents: write
+  pages: write
+jobs:
+  owari:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          branch=main
+          [ "$(date +%s)" -ge "$(date -d '2027-01-01T00:00:00+09:00' +%s)" ] || branch=owari-test
+          if [ "$branch" = main ] && [ ! -e posts.json ]; then echo '終了済み'; exit 0; fi
+          if [ "$branch" = owari-test ] && [ "$GITHUB_EVENT_NAME" = schedule ]; then echo '期限前'; exit 0; fi
+          mkdir -p /tmp/end/art
+          cp owari.html /tmp/end/index.html
+          cp art/hiru-sorry.webp art/yoru-sorry.webp /tmp/end/art/
+          touch /tmp/end/.nojekyll
+          cd /tmp/end
+          git init -q -b "$branch"
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -A
+          git commit -qm '公開を終える'
+          git push -f "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "$branch"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          if [ "$branch" = owari-test ]; then
+            git ls-files
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/owari-test"
+          fi
