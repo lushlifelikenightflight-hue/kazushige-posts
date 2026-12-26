@@ -211,6 +211,9 @@ function shut(top) {
   tome.setAttribute('aria-hidden', 'true');
   $('shelf').append(tome);
   place();
+  aim(top);
+}
+function aim(top) { // 閉じた本が画面に収まる所まで送る。
   if (low()) scrollTo(0, toShelf());
   else if (top !== undefined) scrollTo(0, top);
 }
@@ -425,7 +428,10 @@ async function load(top, by = 0) {
   $('list').setAttribute('aria-busy', 'true');
   $('end').hidden = true; // 前の「該当なし」を、次の検索中に残さない。
   // 初めて開くときと、言葉を変えて探すときは、閉じた本から始める。
-  if (state.view === 'book' && !by && !calm() && (asked !== state.q || $('list').className !== 'book')) shut(top);
+  if (state.view === 'book' && !by && !calm() && (asked !== state.q || $('list').className !== 'book')) {
+    if (!tome || tome.matches('.open')) shut(top);
+    else { place(); aim(top); } // もう閉じた本が出ていれば、そのまま使う。
+  }
   asked = state.q;
   let shown = 0;
   const show = () => { shown = performance.now(); $('loading').hidden = false; };
@@ -589,4 +595,8 @@ for (const name of ['pointerdown', 'touchend', 'click', 'keydown']) addEventList
 for (const name of ['hyoshi', 'sorry', 'bear', 'tree', 'cat', 'letter', ...ART.map(([name]) => name)]) new Image().src = theme.art(name); // めくる途中で絵が遅れて出ないように、先に読む。
 readUrl();
 pin();
+if (state.view === 'book' && !calm()) { // 件数や投稿を読み終える前から、閉じた本を見せる。
+  $('q').focus({preventScroll: true}); // autofocus に任せると、後から画面が上へ戻される。
+  shut(history.state?.top ?? start());
+}
 refresh().then(() => { load(history.state?.top ?? (state.view === 'book' ? start() : undefined));  }).catch(error => { problem(error); load(); });
