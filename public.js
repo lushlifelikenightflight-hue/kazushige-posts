@@ -62,7 +62,7 @@ function refresh() {
 }
 
 // 限定公開。期限はサーバーの時計で見る。投稿データは owari.yml が期限の後に外す。
-const END = Date.parse('2027-01-01T00:00:00+09:00');
+const END = Date.parse('2027-01-04T00:00:00+09:00');
 const close = () => location.replace('owari.html');
 
 async function left() { // 終わりまでのミリ秒。
@@ -89,7 +89,7 @@ async function read() {
   span = [first, last].map(day => Number(day.slice(0, 4)));
   $('handle').dataset.name = data.handle;
   $('handle').replaceChildren(el('a', {href: `https://x.com/${data.handle}`, target: '_blank', rel: 'noreferrer', textContent: '@' + data.handle}));
-  $('state').textContent = `${count(stored)}件（${first}〜${last}）　2026年12月31日 23:59までの限定公開`;
+  $('state').textContent = `${count(stored)}件（${first}〜${last}）　2027年1月3日 23:59までの限定公開`;
   $('state').className = '';
   pin();
 }
